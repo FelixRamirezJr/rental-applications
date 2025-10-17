@@ -12,7 +12,7 @@ class RentalApplicationsController < ApplicationController
   end
 
   def access
-    entry_code = '123456'
+    entry_code = ENV['ENTRY_CODE']
     
     respond_to do |format|
       format.json do
@@ -36,7 +36,7 @@ class RentalApplicationsController < ApplicationController
   end
 
   def authorized?
-    session[:access_code] == '123456'
+    session[:access_code] == ENV['ENTRY_CODE']
   end
 
   def index
