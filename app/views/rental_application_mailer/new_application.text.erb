@@ -1,0 +1,12 @@
+NEW RENTAL APPLICATION
+================================
+
+A new rental application has been submitted:
+
+Name: <%= @rental_application.name %>
+Email: <%= @rental_application.email %>
+Move-in Date: <%= @rental_application.move_in_date.strftime("%B %d, %Y") %>
+Submitted At: <%= @rental_application.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+
+================================
+This is an automated notification from your Rental Applications system.

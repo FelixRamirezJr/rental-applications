@@ -1,0 +1,102 @@
+class RentalApplicationsController < ApplicationController
+  skip_before_action :verify_authenticity_token, only: [:create, :access]
+
+  def new
+    # Form page that renders the React form app
+    @application_type = params[:application_type] || 'house'
+    
+    # Validate the type
+    unless RentalApplication::VALID_TYPES.include?(@application_type)
+      @application_type = 'house'
+    end
+  end
+
+  def access
+    entry_code = '123456'
+    
+    respond_to do |format|
+      format.json do
+        if params[:code] == entry_code
+          session[:access_code] = entry_code
+          render json: { success: true, authorized: true, message: "Access granted" }
+        else
+          render json: { success: false, authorized: false, message: "Invalid entry code" }, status: :unauthorized
+        end
+      end
+      
+      format.html do
+        if params[:code] == entry_code
+          session[:access_code] = entry_code
+          redirect_to rental_applications_path
+        else
+          redirect_to rental_applications_path, alert: "Invalid entry code"
+        end
+      end
+    end
+  end
+
+  def authorized?
+    session[:access_code] == '123456'
+  end
+
+  def index
+    # Check if this is an API request for JSON data
+    if request.format.json?
+      # Check authorization for API requests
+      unless authorized?
+        render json: { error: "Unauthorized", authorized: false }, status: :unauthorized
+        return
+      end
+
+      page = params[:page] || 1
+      @pagy, @rental_applications = pagy(
+        RentalApplication.order(created_at: :desc),
+        items: 20,
+        page: page
+      )
+
+      render json: {
+        applications: @rental_applications.as_json(only: [:id, :name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :created_at]),
+        pagination: {
+          page: @pagy.page,
+          items: @pagy.limit,
+          count: @pagy.count,
+          pages: @pagy.pages,
+          from: @pagy.from,
+          to: @pagy.to,
+          prev: @pagy.prev,
+          next: @pagy.next
+        },
+        authorized: true
+      }
+    else
+      # HTML request - renders the React list app
+    end
+  end
+
+  def create
+    @rental_application = RentalApplication.new(rental_application_params)
+
+    if @rental_application.save
+      # Send email notification
+      RentalApplicationMailer.new_application(@rental_application).deliver_later
+
+      render json: { 
+        success: true, 
+        message: "Application submitted successfully!",
+        data: @rental_application 
+      }, status: :created
+    else
+      render json: { 
+        success: false, 
+        errors: @rental_application.errors.full_messages 
+      }, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def rental_application_params
+    params.require(:rental_application).permit(:name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number)
+  end
+end
