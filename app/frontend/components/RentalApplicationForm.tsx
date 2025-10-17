@@ -191,7 +191,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
         </Box>
 
         <Typography variant="body1" sx={{ mb: 4, color: 'text.secondary' }}>
-          Thank you for your interesting in renting with us. In order to move forward, we need to collect some basic information about you.
+          Thank you for your interest in renting with us. In order to move forward, we need to collect some basic information about you.
           Please fill out the form below to submit your {applicationType === 'house' ? 'house' : 'roommate'} rental application.
           Once you submit the form, we will review your application and get back to you as soon as possible.
         </Typography>
