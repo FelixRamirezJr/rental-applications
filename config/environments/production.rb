@@ -53,7 +53,7 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
-  # Configure SendGrid for email delivery
+  # Configure Mailgun for email delivery
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.perform_deliveries = true
   config.action_mailer.raise_delivery_errors = true
@@ -61,11 +61,11 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com") }
 
-  # SendGrid SMTP settings
+  # Mailgun SMTP settings
   config.action_mailer.smtp_settings = {
-    user_name: "apikey",
-    password: ENV["SENDGRID_API_KEY"],
-    address: "smtp.sendgrid.net",
+    user_name: ENV["MAILGUN_SMTP_USERNAME"],
+    password: ENV["MAILGUN_SMTP_PASSWORD"],
+    address: "smtp.mailgun.org",
     port: 587,
     authentication: :plain,
     enable_starttls_auto: true

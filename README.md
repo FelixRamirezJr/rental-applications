@@ -7,7 +7,7 @@ A modern web application for managing rental property applications built with Ru
 - 📝 Simple, user-friendly rental application form
 - 📋 Applications list view with table display
 - 📄 Pagination support (20 items per page)
-- 📧 Automatic email notifications via SendGrid
+- 📧 Automatic email notifications via Mailgun
 - 🎨 Material UI design following best practices
 - ⚡ Fast and responsive with React + Vite
 - 🔒 Type-safe with TypeScript
@@ -20,7 +20,7 @@ A modern web application for managing rental property applications built with Ru
 - **SQLite** - Database (development/test)
 - **PostgreSQL** - Database (production)
 - **Pagy** - Pagination gem
-- **SendGrid** - Email delivery service (production)
+- **Mailgun** - Email delivery service (production)
 - **Letter Opener** - Email preview (development)
 
 ### Frontend
@@ -118,8 +118,9 @@ CACHE_DATABASE_URL=postgresql://username:password@host:port/cache_database
 QUEUE_DATABASE_URL=postgresql://username:password@host:port/queue_database
 CABLE_DATABASE_URL=postgresql://username:password@host:port/cable_database
 
-# SendGrid
-SENDGRID_API_KEY=your_sendgrid_api_key
+# Mailgun
+MAILGUN_SMTP_USERNAME=your_mailgun_smtp_username
+MAILGUN_SMTP_PASSWORD=your_mailgun_smtp_password
 
 # App Host (for email links)
 APP_HOST=your-production-domain.com
@@ -128,12 +129,12 @@ APP_HOST=your-production-domain.com
 RAILS_MASTER_KEY=your_rails_master_key
 ```
 
-### SendGrid Setup
+### Mailgun Setup
 
-1. Sign up for a SendGrid account at https://sendgrid.com
-2. Create an API key with "Mail Send" permissions
-3. Add the API key to your production environment as `SENDGRID_API_KEY`
-4. Verify your sender email/domain in SendGrid
+1. Sign up for a Mailgun account at https://mailgun.com
+2. Get your SMTP credentials from the Mailgun dashboard
+3. Add the credentials to your production environment as `MAILGUN_SMTP_USERNAME` and `MAILGUN_SMTP_PASSWORD`
+4. Verify your sender email/domain in Mailgun
 
 ### Database Setup
 
