@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_17_192852) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_18_063014) do
   create_table "rental_applications", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -20,6 +20,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_17_192852) do
     t.string "application_type", default: "house", null: false
     t.integer "number_of_tenants", default: 1, null: false
     t.string "phone_number", default: "", null: false
+    t.text "lease_duration"
     t.index ["application_type"], name: "index_rental_applications_on_application_type"
     t.index ["email"], name: "index_rental_applications_on_email"
   end

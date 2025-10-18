@@ -56,7 +56,7 @@ class RentalApplicationsController < ApplicationController
       )
 
       render json: {
-        applications: @rental_applications.as_json(only: [:id, :name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :created_at]),
+        applications: @rental_applications.as_json(only: [:id, :name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration, :created_at]),
         pagination: {
           page: @pagy.page,
           items: @pagy.limit,
@@ -113,6 +113,6 @@ class RentalApplicationsController < ApplicationController
   private
 
   def rental_application_params
-    params.require(:rental_application).permit(:name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number)
+    params.require(:rental_application).permit(:name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration)
   end
 end

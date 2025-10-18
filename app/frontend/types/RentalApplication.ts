@@ -8,6 +8,7 @@ export interface RentalApplication {
   application_type: ApplicationType;
   number_of_tenants: number;
   phone_number: string;
+  lease_duration: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -19,6 +20,7 @@ export interface RentalApplicationFormData {
   application_type: ApplicationType;
   number_of_tenants: number;
   phone_number: string;
+  lease_duration: string;
 }
 
 export interface ApiResponse {

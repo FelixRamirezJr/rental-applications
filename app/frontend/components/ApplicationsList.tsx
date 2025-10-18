@@ -337,6 +337,9 @@ const ApplicationsList = () => {
                     Move-in Date
                   </TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>
+                    Lease Duration
+                  </TableCell>
+                  <TableCell sx={{ color: 'white', fontWeight: 600 }}>
                     Submitted
                   </TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Status</TableCell>
@@ -371,6 +374,7 @@ const ApplicationsList = () => {
                     </TableCell>
                     <TableCell>{application.number_of_tenants}</TableCell>
                     <TableCell>{formatDate(application.move_in_date)}</TableCell>
+                    <TableCell>{application.lease_duration}</TableCell>
                     <TableCell>{formatDateTime(application.created_at)}</TableCell>
                     <TableCell>
                       <Chip

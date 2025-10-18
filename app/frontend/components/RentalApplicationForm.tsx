@@ -34,6 +34,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
     application_type: applicationType,
     number_of_tenants: 1,
     phone_number: '',
+    lease_duration: '',
   })
   
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -88,6 +89,10 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
       newErrors.phone_number = 'Please enter a valid phone number'
     }
 
+    if (!formData.lease_duration.trim()) {
+      newErrors.lease_duration = 'Lease duration is required'
+    }
+
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -115,6 +120,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
             application_type: formData.application_type,
             number_of_tenants: formData.number_of_tenants,
             phone_number: formData.phone_number,
+            lease_duration: formData.lease_duration,
           },
         }),
       })
@@ -135,6 +141,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
           application_type: applicationType,
           number_of_tenants: 1,
           phone_number: '',
+          lease_duration: '',
         })
         setErrors({})
         // Reset agreements
@@ -180,7 +187,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
             component="h1"
             sx={{ fontWeight: 600, color: 'primary.main' }}
           >
-            Rental Application Form
+            Rental Information Form
           </Typography>
           <Chip
             icon={applicationType === 'house' ? <HomeIcon /> : <PeopleIcon />}
@@ -193,7 +200,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
         <Typography variant="body1" sx={{ mb: 4, color: 'text.secondary' }}>
           Thank you for your interest in renting with us. In order to move forward, we need to collect some basic information about you.
           Please fill out the form below to submit your {applicationType === 'house' ? 'house' : 'roommate'} rental application.
-          Once you submit the form, we will review your application and get back to you as soon as possible.
+          Once you submit the form, we will review your information and get back to you as soon as possible.
         </Typography>
 
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -246,6 +253,23 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
             }}
             error={!!errors.phone_number}
             helperText={errors.phone_number || 'e.g., (555) 123-4567 or 555-123-4567'}
+            required
+            sx={{ mb: 3 }}
+          />
+
+          <TextField
+            fullWidth
+            label="Lease Duration"
+            variant="outlined"
+            value={formData.lease_duration}
+            onChange={(e) => {
+              setFormData({ ...formData, lease_duration: e.target.value })
+              if (errors.lease_duration) {
+                setErrors({ ...errors, lease_duration: '' })
+              }
+            }}
+            error={!!errors.lease_duration}
+            helperText={errors.lease_duration || 'e.g., 12 months, 6 months, 1 year'}
             required
             sx={{ mb: 3 }}
           />
@@ -314,7 +338,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
               }
               label={
                 <Typography variant="body2">
-                  I have over a 650 credit score and a clean background (no felonies)
+                  I have over a {applicationType === 'house' ? '680' : '650'} credit score and a clean background (no felonies)
                 </Typography>
               }
               sx={{ mb: 1.5, alignItems: 'flex-start', '& .MuiCheckbox-root': { pt: 0 } }}
@@ -330,7 +354,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
               }
               label={
                 <Typography variant="body2">
-                  I am willing to pay for a credit score and background check ($35). This will be done on Zillow.com at a later time.
+                  I am willing to pay for a credit score and background check ($35). This will be done on Zillow.com at a later time
                 </Typography>
               }
               sx={{ mb: 1.5, alignItems: 'flex-start', '& .MuiCheckbox-root': { pt: 0 } }}

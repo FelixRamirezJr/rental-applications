@@ -18,6 +18,7 @@ export interface ApplicationsListResponse {
     application_type: 'roommate' | 'house';
     number_of_tenants: number;
     phone_number: string;
+    lease_duration: string;
     created_at: string;
   }>;
   pagination: PaginationData;
