@@ -1,5 +1,5 @@
 class RentalApplicationMailer < ApplicationMailer
-  default from: "app@frjrentals.com"
+  default from: "noreply@#{ENV.fetch('MAILGUN_DOMAIN', 'example.com')}"
 
   def new_application(rental_application)
     @rental_application = rental_application
