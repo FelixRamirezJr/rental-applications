@@ -64,7 +64,7 @@ Rails.application.configure do
   # Mailgun SMTP settings
   config.action_mailer.smtp_settings = {
     user_name: ENV["MAILGUN_SMTP_LOGIN"],
-    password: ENV["MAILGUN_API_KEY"],
+    password: ENV["MAILGUN_SMTP_PASSWORD"],
     address: ENV.fetch("MAILGUN_SMTP_SERVER", "smtp.mailgun.org"),
     port: ENV.fetch("MAILGUN_SMTP_PORT", "587").to_i,
     authentication: :plain,
