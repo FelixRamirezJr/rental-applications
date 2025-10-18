@@ -5,6 +5,10 @@ A new rental application has been submitted:
 
 Name: <%= @rental_application.name %>
 Email: <%= @rental_application.email %>
+Phone Number: <%= @rental_application.phone_number %>
+Application Type: <%= @rental_application.application_type.titleize %>
+Number of Tenants: <%= @rental_application.number_of_tenants %>
+Lease Duration: <%= @rental_application.lease_duration %>
 Move-in Date: <%= @rental_application.move_in_date.strftime("%B %d, %Y") %>
 Submitted At: <%= @rental_application.created_at.strftime("%B %d, %Y at %I:%M %p") %>
 

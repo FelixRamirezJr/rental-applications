@@ -56,6 +56,26 @@
     </div>
     
     <div class="info-row">
+      <span class="label">Phone Number:</span>
+      <%= @rental_application.phone_number %>
+    </div>
+    
+    <div class="info-row">
+      <span class="label">Application Type:</span>
+      <%= @rental_application.application_type.titleize %>
+    </div>
+    
+    <div class="info-row">
+      <span class="label">Number of Tenants:</span>
+      <%= @rental_application.number_of_tenants %>
+    </div>
+    
+    <div class="info-row">
+      <span class="label">Lease Duration:</span>
+      <%= @rental_application.lease_duration %>
+    </div>
+    
+    <div class="info-row">
       <span class="label">Move-in Date:</span>
       <%= @rental_application.move_in_date.strftime("%B %d, %Y") %>
     </div>
