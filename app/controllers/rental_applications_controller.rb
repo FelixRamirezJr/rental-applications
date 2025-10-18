@@ -79,7 +79,7 @@ class RentalApplicationsController < ApplicationController
 
     if @rental_application.save
       # Send email notification
-      RentalApplicationMailer.new_application(@rental_application).deliver_later
+      RentalApplicationMailer.new_application(@rental_application).deliver_now
 
       render json: { 
         success: true, 
