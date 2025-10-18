@@ -56,26 +56,8 @@ const SuccessfulSubmission: React.FC<SuccessfulSubmissionProps> = ({ application
       >
         We will be reviewing the information that you provided as soon as we can. 
         We will reach out to you with next steps. Thanks again for taking the time 
-        to complete this {applicationType === 'house' ? 'house' : 'roommate'} rental application form.
+        to complete this form.
       </Typography>
-
-      <Box sx={{ mt: 4 }}>
-        <Button
-          variant="contained"
-          size="large"
-          href="/"
-          sx={{
-            py: 1.5,
-            px: 4,
-            fontSize: '1.1rem',
-            fontWeight: 600,
-            textTransform: 'none',
-            borderRadius: 2,
-          }}
-        >
-          Submit Another Application
-        </Button>
-      </Box>
     </Paper>
   )
 }
