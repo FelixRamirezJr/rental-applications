@@ -17,11 +17,18 @@ import {
   TextField,
   Card,
   CardContent,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import LockIcon from '@mui/icons-material/Lock'
 import HomeIcon from '@mui/icons-material/Home'
 import PeopleIcon from '@mui/icons-material/People'
+import DeleteIcon from '@mui/icons-material/Delete'
 import { ApplicationsListResponse } from '../types/Pagination'
 
 const ApplicationsList = () => {
@@ -33,6 +40,9 @@ const ApplicationsList = () => {
   const [entryCode, setEntryCode] = useState('')
   const [authError, setAuthError] = useState<string | null>(null)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [applicationToDelete, setApplicationToDelete] = useState<number | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const fetchApplications = async (page: number) => {
     setLoading(true)
@@ -102,6 +112,45 @@ const ApplicationsList = () => {
   const handlePageChange = (_event: React.ChangeEvent<unknown>, page: number) => {
     setCurrentPage(page)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleDeleteClick = (applicationId: number) => {
+    setApplicationToDelete(applicationId)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!applicationToDelete) return
+
+    setIsDeleting(true)
+    try {
+      const response = await fetch(`/rental_applications/${applicationToDelete}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      const result = await response.json()
+      
+      if (result.success) {
+        // Refresh the current page to show updated data
+        await fetchApplications(currentPage)
+        setDeleteDialogOpen(false)
+        setApplicationToDelete(null)
+      } else {
+        setError(result.message || 'Failed to delete application')
+      }
+    } catch (err) {
+      setError('An error occurred while deleting the application')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false)
+    setApplicationToDelete(null)
   }
 
   const formatDate = (dateString: string) => {
@@ -291,6 +340,7 @@ const ApplicationsList = () => {
                     Submitted
                   </TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Status</TableCell>
+                  <TableCell sx={{ color: 'white', fontWeight: 600 }}>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -330,6 +380,21 @@ const ApplicationsList = () => {
                         sx={{ fontWeight: 500 }}
                       />
                     </TableCell>
+                    <TableCell>
+                      <IconButton
+                        onClick={() => handleDeleteClick(application.id)}
+                        color="error"
+                        size="small"
+                        sx={{ 
+                          '&:hover': { 
+                            backgroundColor: 'error.light',
+                            color: 'white'
+                          }
+                        }}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -351,6 +416,37 @@ const ApplicationsList = () => {
           )}
         </>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={handleDeleteCancel}
+        aria-labelledby="delete-dialog-title"
+        aria-describedby="delete-dialog-description"
+      >
+        <DialogTitle id="delete-dialog-title">
+          Delete Application
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="delete-dialog-description">
+            Are you sure you want to delete this rental application? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDeleteCancel} disabled={isDeleting}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleDeleteConfirm} 
+            color="error" 
+            variant="contained"
+            disabled={isDeleting}
+            startIcon={isDeleting ? <CircularProgress size={20} /> : <DeleteIcon />}
+          >
+            {isDeleting ? 'Deleting...' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

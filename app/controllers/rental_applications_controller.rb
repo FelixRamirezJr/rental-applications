@@ -1,5 +1,5 @@
 class RentalApplicationsController < ApplicationController
-  skip_before_action :verify_authenticity_token, only: [:create, :access]
+  skip_before_action :verify_authenticity_token, only: [:create, :access, :destroy]
 
   def new
     # Form page that renders the React form app
@@ -90,6 +90,22 @@ class RentalApplicationsController < ApplicationController
       render json: { 
         success: false, 
         errors: @rental_application.errors.full_messages 
+      }, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @rental_application = RentalApplication.find(params[:id])
+    
+    if @rental_application.destroy
+      render json: { 
+        success: true, 
+        message: "Application deleted successfully" 
+      }
+    else
+      render json: { 
+        success: false, 
+        message: "Failed to delete application" 
       }, status: :unprocessable_entity
     end
   end

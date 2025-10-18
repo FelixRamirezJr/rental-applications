@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   # Rental applications routes
   root "rental_applications#new"
   
-  resources :rental_applications, only: [:index, :create] do
+  resources :rental_applications, only: [:index, :create, :destroy] do
     collection do
       post :access
       get 'new/:application_type', action: :new, as: :new_typed, constraints: { application_type: /roommate|house/ }
