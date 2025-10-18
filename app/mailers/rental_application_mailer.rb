@@ -5,7 +5,7 @@ class RentalApplicationMailer < ApplicationMailer
     @rental_application = rental_application
 
     mail(
-      to: "felix.ramirezjr@gmail.com",
+      to: "frj.investments@gmail.com",
       subject: "New Rental Application from #{@rental_application.name}"
     )
   end
