@@ -21,6 +21,7 @@ import dayjs, { Dayjs } from 'dayjs'
 import { RentalApplicationFormData, ApiResponse, ApplicationType } from '../types/RentalApplication'
 import HomeIcon from '@mui/icons-material/Home'
 import PeopleIcon from '@mui/icons-material/People'
+import SuccessfulSubmission from './SuccessfulSubmission'
 
 interface RentalApplicationFormProps {
   applicationType: ApplicationType;
@@ -39,6 +40,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
   
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
+  const [isSubmitted, setIsSubmitted] = useState(false)
   const [snackbar, setSnackbar] = useState<{
     open: boolean
     message: string
@@ -128,28 +130,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
       const data: ApiResponse = await response.json()
 
       if (data.success) {
-        setSnackbar({
-          open: true,
-          message: data.message || 'Application submitted successfully!',
-          severity: 'success',
-        })
-        // Reset form
-        setFormData({
-          name: '',
-          email: '',
-          move_in_date: null,
-          application_type: applicationType,
-          number_of_tenants: 1,
-          phone_number: '',
-          lease_duration: '',
-        })
-        setErrors({})
-        // Reset agreements
-        setAgreements({
-          creditAndBackground: false,
-          backgroundCheck: false,
-          onlinePayments: false,
-        })
+        setIsSubmitted(true)
       } else {
         setSnackbar({
           open: true,
@@ -170,6 +151,11 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
 
   const handleCloseSnackbar = () => {
     setSnackbar({ ...snackbar, open: false })
+  }
+
+  // Show success component if form was submitted successfully
+  if (isSubmitted) {
+    return <SuccessfulSubmission applicationType={applicationType} />
   }
 
   return (
