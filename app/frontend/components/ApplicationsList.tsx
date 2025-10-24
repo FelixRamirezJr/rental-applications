@@ -14,22 +14,17 @@ import {
   Pagination,
   Chip,
   Button,
-  TextField,
-  Card,
-  CardContent,
   IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
-import LockIcon from '@mui/icons-material/Lock'
 import HomeIcon from '@mui/icons-material/Home'
 import PeopleIcon from '@mui/icons-material/People'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { ApplicationsListResponse } from '../types/Pagination'
+import { formatDate, formatDateTime } from '../utils/dateFormatters'
+import { formatAddress } from '../utils/addressFormatters'
+import AuthorizationGate from './shared/AuthorizationGate'
+import DeleteConfirmationDialog from './shared/DeleteConfirmationDialog'
 
 const ApplicationsList = () => {
   const [data, setData] = useState<ApplicationsListResponse | null>(null)
@@ -153,105 +148,23 @@ const ApplicationsList = () => {
     setApplicationToDelete(null)
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
-  }
-
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
 
   // Show entry code form if not authorized
   if (!isAuthorized) {
     return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-          backgroundColor: '#f5f5f5',
-          p: 3,
+      <AuthorizationGate
+        entryCode={entryCode}
+        authError={authError}
+        isAuthenticating={isAuthenticating}
+        onCodeChange={(code) => {
+          setEntryCode(code)
+          if (authError) setAuthError(null)
         }}
-      >
-        <Card sx={{ maxWidth: 500, width: '100%' }}>
-          <CardContent sx={{ p: 4 }}>
-            <Box sx={{ textAlign: 'center', mb: 3 }}>
-              <LockIcon
-                sx={{
-                  fontSize: 60,
-                  color: 'primary.main',
-                  mb: 2,
-                }}
-              />
-              <Typography variant="h5" component="h1" gutterBottom sx={{ fontWeight: 600 }}>
-                Access Required
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Please enter the entry code to view rental applications
-              </Typography>
-            </Box>
-
-            <Box component="form" onSubmit={handleAccessSubmit} noValidate>
-              <TextField
-                fullWidth
-                label="Entry Code"
-                type="password"
-                value={entryCode}
-                onChange={(e) => {
-                  setEntryCode(e.target.value)
-                  if (authError) setAuthError(null)
-                }}
-                error={!!authError}
-                helperText={authError}
-                required
-                autoFocus
-                sx={{ mb: 3 }}
-              />
-
-              <Button
-                type="submit"
-                variant="contained"
-                size="large"
-                fullWidth
-                disabled={isAuthenticating || !entryCode}
-                sx={{
-                  py: 1.5,
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  textTransform: 'none',
-                }}
-              >
-                {isAuthenticating ? (
-                  <CircularProgress size={24} color="inherit" />
-                ) : (
-                  'Verify Access'
-                )}
-              </Button>
-            </Box>
-
-            <Box sx={{ mt: 3, textAlign: 'center' }}>
-              <Button
-                variant="text"
-                href="/"
-                sx={{ textTransform: 'none', color: 'text.secondary' }}
-              >
-                Back to Application Form
-              </Button>
-            </Box>
-          </CardContent>
-        </Card>
-      </Box>
+        onSubmit={handleAccessSubmit}
+        backLinkUrl="/"
+        backLinkText="Back to Application Form"
+        description="Please enter the entry code to view rental applications"
+      />
     )
   }
 
@@ -299,14 +212,24 @@ const ApplicationsList = () => {
             </Typography>
           )}
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          href="/"
-          sx={{ textTransform: 'none' }}
-        >
-          New Application
-        </Button>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <Button
+            variant="outlined"
+            startIcon={<HomeIcon />}
+            href="/addresses"
+            sx={{ textTransform: 'none' }}
+          >
+            Manage Addresses
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            href="/"
+            sx={{ textTransform: 'none' }}
+          >
+            New Application
+          </Button>
+        </Box>
       </Box>
 
       {data && data.applications.length === 0 ? (
@@ -331,6 +254,7 @@ const ApplicationsList = () => {
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Name</TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Email</TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Phone</TableCell>
+                  <TableCell sx={{ color: 'white', fontWeight: 600 }}>Address</TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Type</TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>Tenants</TableCell>
                   <TableCell sx={{ color: 'white', fontWeight: 600 }}>
@@ -363,6 +287,9 @@ const ApplicationsList = () => {
                     <TableCell sx={{ fontWeight: 500 }}>{application.name}</TableCell>
                     <TableCell>{application.email}</TableCell>
                     <TableCell>{application.phone_number}</TableCell>
+                    <TableCell sx={{ maxWidth: 200 }}>
+                      {formatAddress(application.address)}
+                    </TableCell>
                     <TableCell>
                       <Chip
                         icon={application.application_type === 'house' ? <HomeIcon /> : <PeopleIcon />}
@@ -386,9 +313,10 @@ const ApplicationsList = () => {
                     </TableCell>
                     <TableCell>
                       <IconButton
-                        onClick={() => handleDeleteClick(application.id)}
+                        onClick={() => application.id && handleDeleteClick(application.id)}
                         color="error"
                         size="small"
+                        disabled={!application.id}
                         sx={{ 
                           '&:hover': { 
                             backgroundColor: 'error.light',
@@ -422,35 +350,17 @@ const ApplicationsList = () => {
       )}
 
       {/* Delete Confirmation Dialog */}
-      <Dialog
+      <DeleteConfirmationDialog
         open={deleteDialogOpen}
-        onClose={handleDeleteCancel}
-        aria-labelledby="delete-dialog-title"
-        aria-describedby="delete-dialog-description"
+        title="Delete Application"
+        onCancel={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+        isDeleting={isDeleting}
       >
-        <DialogTitle id="delete-dialog-title">
-          Delete Application
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText id="delete-dialog-description">
-            Are you sure you want to delete this rental application? This action cannot be undone.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel} disabled={isDeleting}>
-            Cancel
-          </Button>
-          <Button 
-            onClick={handleDeleteConfirm} 
-            color="error" 
-            variant="contained"
-            disabled={isDeleting}
-            startIcon={isDeleting ? <CircularProgress size={20} /> : <DeleteIcon />}
-          >
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <div>
+          Are you sure you want to delete this rental application? This action cannot be undone.
+        </div>
+      </DeleteConfirmationDialog>
     </Box>
   )
 }

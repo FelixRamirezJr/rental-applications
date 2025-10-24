@@ -1,3 +1,5 @@
+import { RentalApplication } from './RentalApplication';
+
 export interface PaginationData {
   page: number;
   items: number;
@@ -10,17 +12,7 @@ export interface PaginationData {
 }
 
 export interface ApplicationsListResponse {
-  applications: Array<{
-    id: number;
-    name: string;
-    email: string;
-    move_in_date: string;
-    application_type: 'roommate' | 'house';
-    number_of_tenants: number;
-    phone_number: string;
-    lease_duration: string;
-    created_at: string;
-  }>;
+  applications: Array<RentalApplication & { created_at: string }>;
   pagination: PaginationData;
 }
 

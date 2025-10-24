@@ -4,10 +4,17 @@ class RentalApplicationsController < ApplicationController
   def new
     # Form page that renders the React form app
     @application_type = params[:application_type] || 'house'
+    @address_id = params[:address_id]
     
     # Validate the type
     unless RentalApplication::VALID_TYPES.include?(@application_type)
       @application_type = 'house'
+    end
+    
+    # Validate address_id if provided
+    if @address_id.present?
+      @address = Address.find_by(id: @address_id)
+      @address_id = nil unless @address
     end
   end
 
@@ -56,7 +63,14 @@ class RentalApplicationsController < ApplicationController
       )
 
       render json: {
-        applications: @rental_applications.as_json(only: [:id, :name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration, :created_at]),
+        applications: @rental_applications.as_json(
+          only: [:id, :name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration, :created_at],
+          include: {
+            address: {
+              only: [:id, :street_address, :unit_number, :city, :state, :zip_code, :country]
+            }
+          }
+        ),
         pagination: {
           page: @pagy.page,
           items: @pagy.limit,
@@ -113,6 +127,6 @@ class RentalApplicationsController < ApplicationController
   private
 
   def rental_application_params
-    params.require(:rental_application).permit(:name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration)
+    params.require(:rental_application).permit(:name, :email, :move_in_date, :application_type, :number_of_tenants, :phone_number, :lease_duration, :address_id)
   end
 end

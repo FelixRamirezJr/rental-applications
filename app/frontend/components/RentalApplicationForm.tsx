@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Paper,
   TextField,
@@ -13,14 +13,17 @@ import {
   Checkbox,
   FormGroup,
   Divider,
+  Card,
+  CardContent,
 } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs, { Dayjs } from 'dayjs'
-import { RentalApplicationFormData, ApiResponse, ApplicationType } from '../types/RentalApplication'
+import { RentalApplicationFormData, ApiResponse, ApplicationType, Address } from '../types/RentalApplication'
 import HomeIcon from '@mui/icons-material/Home'
 import PeopleIcon from '@mui/icons-material/People'
+import LocationOnIcon from '@mui/icons-material/LocationOn'
 import SuccessfulSubmission from './SuccessfulSubmission'
 
 interface RentalApplicationFormProps {
@@ -41,6 +44,9 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [address, setAddress] = useState<Address | null>(null)
+  const [addressLoading, setAddressLoading] = useState(false)
+  const [addressError, setAddressError] = useState<string | null>(null)
   const [snackbar, setSnackbar] = useState<{
     open: boolean
     message: string
@@ -61,6 +67,35 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
   const allAgreementsChecked = agreements.creditAndBackground && 
                                  agreements.backgroundCheck && 
                                  agreements.onlinePayments
+
+  // Fetch address from URL parameter
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search)
+    const addressId = urlParams.get('address_id')
+    
+    if (addressId) {
+      setAddressLoading(true)
+      fetch(`/addresses/${addressId}.json`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Address not found')
+          }
+          return response.json()
+        })
+        .then((data: Address) => {
+          setAddress(data)
+          setFormData(prev => ({ ...prev, address_id: data.id }))
+        })
+        .catch(() => {
+          setAddressError('Invalid address. Please check the URL and try again.')
+        })
+        .finally(() => {
+          setAddressLoading(false)
+        })
+    } else {
+      setAddressError('No address specified. This form requires an address parameter.')
+    }
+  }, [])
 
   const validateForm = (): boolean => {
     const newErrors: { [key: string]: string } = {}
@@ -123,6 +158,7 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
             number_of_tenants: formData.number_of_tenants,
             phone_number: formData.phone_number,
             lease_duration: formData.lease_duration,
+            address_id: formData.address_id,
           },
         }),
       })
@@ -185,9 +221,54 @@ const RentalApplicationForm: React.FC<RentalApplicationFormProps> = ({ applicati
 
         <Typography variant="body1" sx={{ mb: 4, color: 'text.secondary' }}>
           Thank you for your interest in renting with us. In order to move forward, we need to collect some basic information about you.
-          Please fill out the form below to submit your {applicationType === 'house' ? 'house' : 'roommate'} rental application.
+          Please fill out the form below to submit your rental application.
           Once you submit the form, we will review your information and get back to you as soon as possible.
         </Typography>
+
+        {/* Address Display */}
+        {addressLoading && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', my: 3 }}>
+            <CircularProgress />
+          </Box>
+        )}
+
+        {addressError && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {addressError}
+          </Alert>
+        )}
+
+        {address && (
+          <Card
+            variant="outlined"
+            sx={{
+              mb: 4,
+              borderColor: 'divider',
+              backgroundColor: 'background.paper',
+            }}
+          >
+            <CardContent sx={{ py: 2.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
+                <LocationOnIcon sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                  Property Address
+                </Typography>
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 500, mb: 0.5 }}>
+                {address.street_address}
+                {address.unit_number && `, ${address.unit_number}`}
+              </Typography>
+              <Typography variant="body1" color="text.secondary">
+                {address.city}, {address.state} {address.zip_code}
+              </Typography>
+              {address.country && address.country !== 'USA' && (
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {address.country}
+                </Typography>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <TextField

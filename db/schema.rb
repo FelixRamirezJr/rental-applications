@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_18_063014) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_24_034837) do
+  create_table "addresses", force: :cascade do |t|
+    t.string "street_address", null: false
+    t.string "unit_number"
+    t.string "city", null: false
+    t.string "state", null: false
+    t.string "zip_code", null: false
+    t.string "country", default: "USA", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "rental_applications", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -21,7 +32,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_18_063014) do
     t.integer "number_of_tenants", default: 1, null: false
     t.string "phone_number", default: "", null: false
     t.text "lease_duration"
+    t.integer "address_id"
+    t.index ["address_id"], name: "index_rental_applications_on_address_id"
     t.index ["application_type"], name: "index_rental_applications_on_application_type"
     t.index ["email"], name: "index_rental_applications_on_email"
   end
+
+  add_foreign_key "rental_applications", "addresses"
 end

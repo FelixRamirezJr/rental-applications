@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  street_address: MyString
+  unit_number: MyString
+  city: MyString
+  state: MyString
+  zip_code: MyString
+  country: MyString
+
+two:
+  street_address: MyString
+  unit_number: MyString
+  city: MyString
+  state: MyString
+  zip_code: MyString
+  country: MyString
